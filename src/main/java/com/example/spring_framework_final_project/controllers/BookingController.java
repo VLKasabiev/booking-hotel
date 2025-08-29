@@ -55,8 +55,8 @@ public class BookingController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        bookingService.deleteById(id);
+    public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails) {
+        bookingService.deleteBookingById(id, userDetails);
 
         return ResponseEntity.noContent().build();
     }

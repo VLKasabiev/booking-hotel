@@ -1,1 +1,1 @@
-rootProject.name = "spring-framework-final-project"
+rootProject.name = "booking-hotel"

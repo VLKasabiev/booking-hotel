@@ -22,6 +22,7 @@ import java.util.List;
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserPermissionService userPermissionService;
 
     public List<User> findAll() {
         return userRepository.findAll();
@@ -50,7 +51,7 @@ public class UserService {
 
     public User updateUser(User user, Role role, UserDetails userDetails) {
         String errorMessage = "Текущий пользователь не может обновлять данные о пользователе с ID: {0}, потому-что не является его создателем";
-        checkUser(user.getId(), userDetails, errorMessage);
+        userPermissionService.checkUser(user.getId(), userDetails, errorMessage);
 
         user.setRoles(Collections.singleton(role));
         user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -60,23 +61,7 @@ public class UserService {
 
     public void deleteUserById(Long id, UserDetails userDetails) {
         String errorMessage = "Текущий пользователь не может удалять данные о пользователе с ID: {0}, потому-что не является его создателем";
-        checkUser(id, userDetails, errorMessage);
+        userPermissionService.checkUser(id, userDetails, errorMessage);
         userRepository.deleteById(id);
-    }
-
-    private void checkUser(Long userId, UserDetails userDetails, String errorMessage) {
-        User currentUser = findByUsername(userDetails.getUsername());
-
-        boolean hasUserRole = currentUser.getRoles()
-                .stream()
-                .anyMatch(role -> RoleType.ROLE_USER.equals(role.getAuthority()));
-
-        if (hasUserRole) {
-            if (userId.equals(currentUser.getId())) {
-                return;
-            }
-
-            throw new NotValidUser(MessageFormat.format(errorMessage, userId));
-        }
     }
 }
